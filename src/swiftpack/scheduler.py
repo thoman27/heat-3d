@@ -6,6 +6,7 @@ from swiftpack.loop_tiling import LoopTiling
 from swiftpack.loop_parallelism import LoopParallelism
 from swiftpack.loop_unrolling import LoopUnrolling
 from swiftpack.lvn import LocalValueNumbering
+from swiftpack.scalar_replacement import ScalarReplacement
 
 class Scheduler:
     """Analyzes the input AST and produces an ordered sequence of transformations."""
@@ -27,13 +28,15 @@ class AutoTileAndParallelizeScheduler(Scheduler):
         return [
             # 1. Apply local value numbering and optimization within each basic block
             (LocalValueNumbering, {"directive": "lvn"}),
-            # 2. Reorder loops from IJK -> IKJ for cache locality
+            # 2. Apply scalar replacement to reduce repeated array reads
+            (ScalarReplacement, {}),
+            # 3. Reorder loops from IJK -> IKJ for cache locality
             (LoopExchange, {"target_loops": ("j", "k")}),
-            # 3. Block/Tile nested iteration space
+            # 4. Block/Tile nested iteration space
             (LoopTiling, {"target_loop": "i", "tile_size": 32}),
-            # 4. Unroll loop 'j' for better instruction-level parallelism
+            # 5. Unroll loop 'j' for better instruction-level parallelism
             (LoopUnrolling, {"loop_var": "j", "factor": 32}),
-            # 5. Parallelize loop 'i' loop across CPU cores
+            # 6. Parallelize loop 'i' loop across CPU cores
             (LoopParallelism, {"loop_var": "k"}),
         ]
 

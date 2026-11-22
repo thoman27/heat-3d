@@ -9,6 +9,7 @@ from swiftpack.loop_parallelism import LoopParallelism
 from swiftpack.loop_tiling import LoopTiling
 from swiftpack.loop_exchange import LoopExchange
 from swiftpack.loop_unrolling import LoopUnrolling
+from swiftpack.scalar_replacement import ScalarReplacement
 
 
 __all__ = [
@@ -28,5 +29,6 @@ __all__ = [
     "LoopExchange",
     "LoopTiling",
     "LoopParallelism",
-    "LoopUnrolling"
+    "LoopUnrolling",
+    "ScalarReplacement"
 ]
